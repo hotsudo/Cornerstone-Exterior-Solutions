@@ -6,6 +6,7 @@
   HUGO_VERSION = "0.164.0"
   HUGO_ENV = "production"
   HUGO_ENABLEGITINFO = "true"
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/*"
@@ -20,6 +21,15 @@
   [headers.values]
     X-Robots-Tag = "noindex, noarchive"
     Referrer-Policy = "no-referrer"
+
+# The customer agreement page (static/agreement) and its function (netlify/functions/agreements.mjs).
+# The page loads nothing but its own script and the site's fonts, and search engines are told to skip it.
+[[headers]]
+  for = "/agreement/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
 
 # Keep old links working after the domain move, including paths and query strings.
 [[redirects]]
