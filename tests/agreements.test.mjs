@@ -274,6 +274,13 @@ test('the page reads the link, names and amounts the way customers expect', () =
   assert.deepEqual(termPoints('Plain sentence.')[0], { number: '', title: '', text: 'Plain sentence.' });
 });
 
+test('the function states its address as plain text, which Netlify needs, and it matches the rules', async () => {
+  const source = await readFile(new URL('../netlify/functions/agreements.mjs', import.meta.url), 'utf8');
+  const match = /export const config = \{ path: '([^'`$]+)' \};/.exec(source);
+  assert.ok(match, 'config.path must be a plain quoted string: Netlify does not evaluate expressions');
+  assert.equal(match[1], `${BASE}/*`);
+});
+
 test('the page is served with its protective headers and no outside scripts', async () => {
   const running = await start({ publishers: PUBLISHERS });
   try {

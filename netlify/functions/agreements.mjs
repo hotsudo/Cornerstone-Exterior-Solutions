@@ -1,7 +1,7 @@
 // Netlify entry point for online agreements. The rules are in ../agreements/core.mjs.
 import { getStore } from '@netlify/blobs';
 
-import { BASE, handle } from '../agreements/core.mjs';
+import { handle } from '../agreements/core.mjs';
 import { PUBLISHERS } from '../agreements/publishers.mjs';
 
 function blobStore() {
@@ -30,4 +30,6 @@ export default async (request, context) => handle(request, {
   client: { ip: context && context.ip },
 });
 
-export const config = { path: `${BASE}/*` };
+// Netlify reads this address from the file's text when it builds, so it must be written out in full,
+// not computed. It has to match BASE in ../agreements/core.mjs; a test checks that.
+export const config = { path: '/api/agreements/*' };
