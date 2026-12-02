@@ -1,5 +1,6 @@
 ---
 title: Terms
+description: Terms for using the Cornerstone Exterior Solutions website. Estimates, warranties and schedules are set out in a separate written agreement.
 call_to_action: Contact
 large_header: false
 menu:

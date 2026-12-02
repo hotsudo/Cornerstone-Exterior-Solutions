@@ -1,21 +1,26 @@
-{{ $headerImages := .Site.Params.headerImages | default (slice .Site.Params.backgroundImagePath) }}
+{{/* The site name is a link, not a heading: each page's own <h1> says what that page is about. */}}
+{{ $slides := partialCached "hero-images.html" . "hero" }}
 <header class="{{ if .Params.large_header }}main-hero{{ end }}" data-header-slideshow>
 	<div class="header-slideshow" aria-hidden="true">
-		{{ range $index, $image := $headerImages }}
-			<div class="header-slide{{ if eq $index 0 }} is-active{{ end }}" style="background-image: url('{{ $image | relURL }}');"></div>
+		{{ range $index, $image := $slides }}
+			{{ if eq $index 0 }}
+				<div class="header-slide is-active"><img src="{{ $image.src }}" srcset="{{ $image.srcset }}" sizes="100vw" width="{{ $image.width }}" height="{{ $image.height }}" alt="" fetchpriority="high"></div>
+			{{ else }}
+				<div class="header-slide" data-src="{{ $image.src }}" data-srcset="{{ $image.srcset }}"></div>
+			{{ end }}
 		{{ end }}
 	</div>
 
 	<div class="container">
 		<a class="site-mark" href="/" aria-hidden="true" tabindex="-1"><img src="/images/logo-mark.png" alt="" width="96" height="96"></a>
-		<h1><a href="/">{{ hugo.Data.company.title }}</a></h1>
+		<p class="site-title"><a href="/">{{ hugo.Data.company.title }}</a></p>
 		<nav aria-label="Main navigation">
 			{{ if .Site.Menus.main }}
 				<ul>
 					{{ $currentPage := . }}
 					{{ range .Site.Menus.main }}
 						<li>
-							<a href="{{ .URL }}" title="{{ .Name }} page" class="{{ if $currentPage.IsMenuCurrent "main" . }}active{{ end }}">{{ .Name }}</a>
+							<a href="{{ .URL }}" class="{{ if $currentPage.IsMenuCurrent "main" . }}active{{ end }}">{{ .Name }}</a>
 						</li>
 					{{ end }}
 				</ul>
@@ -23,19 +28,45 @@
 		</nav>
 	</div>
 
-	{{ if gt (len $headerImages) 1 }}
+	{{ if gt (len $slides) 1 }}
 	<script>
 		(() => {
+			// Only the first photo loads with the page. The others load once the page has finished, and a slide
+			// is shown only after its photo has arrived.
 			const header = document.currentScript.closest('[data-header-slideshow]');
 			const slides = header ? Array.from(header.querySelectorAll('.header-slide')) : [];
 			if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+			const loadRest = () => slides.forEach((slide) => {
+				if (slide.querySelector('img') || !slide.dataset.src) return;
+				const img = new Image();
+				img.alt = '';
+				img.decoding = 'async';
+				img.sizes = '100vw';
+				img.srcset = slide.dataset.srcset;
+				img.src = slide.dataset.src;
+				slide.appendChild(img);
+			});
+			if (document.readyState === 'complete') loadRest();
+			else window.addEventListener('load', loadRest, { once: true });
+
+			const ready = (slide) => {
+				const img = slide.querySelector('img');
+				return Boolean(img && img.complete && img.naturalWidth > 0);
+			};
+
 			let current = 0;
 			window.setInterval(() => {
 				if (document.hidden) return;
-				slides[current].classList.remove('is-active');
-				current = (current + 1) % slides.length;
-				slides[current].classList.add('is-active');
+				for (let step = 1; step < slides.length; step += 1) {
+					const next = (current + step) % slides.length;
+					if (ready(slides[next])) {
+						slides[current].classList.remove('is-active');
+						slides[next].classList.add('is-active');
+						current = next;
+						return;
+					}
+				}
 			}, 3000);
 		})();
 	</script>

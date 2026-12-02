@@ -8,8 +8,19 @@ pagination.pagerSize = 10
 pagination.path = "page"
 enableRobotsTXT = true
 
-# The site has no blog, so it has no category pages either.
-disableKinds = ["taxonomy", "term"]
+# The site has no blog, so it has no category pages or RSS feeds either.
+disableKinds = ["taxonomy", "term", "rss"]
+
+# /llms.txt: a plain-text summary of the business for AI assistants (layouts/index.llms.txt).
+[outputFormats.llms]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["html", "llms"]
+  page = ["html"]
 
 [markup.goldmark.renderer]
   unsafe = true # Allows HTML <img> tags inside Markdown content
@@ -20,19 +31,14 @@ disableKinds = ["taxonomy", "term"]
   url = "/#services"
   weight = 2
 
-[[menus.footer]]
-  name = "Services"
-  url = "/#services"
-  weight = 3
-
 [params]
-  backgroundImagePath = "/uploads/building.jpg"
+  # Header slideshow photos, from assets/ (the site makes WebP copies for each screen size).
   headerImages = [
-    "/uploads/building.jpg",
-    "/images/Pacific_roof2.jpg",
-    "/images/Yutzy_plaza1.jpg"
+    "images/work/metal-roof-brick-commercial-building.jpg",
+    "images/work/flat-roof-convenience-store.jpg",
+    "images/work/christmas-lights-shopping-plaza.jpg"
   ]
-  description = "Exterior remodeling and repair services for homeowners in the Kansas City area."
+  description = "Flat and metal roofing, window cleaning, Christmas lights and gutter cleaning for homes and businesses in Mid-Missouri. Based in Linn, MO. Free estimates."
   images = ["images/share.png"]
   title = "Cornerstone Exterior Solutions"
 

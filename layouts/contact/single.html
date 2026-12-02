@@ -5,13 +5,13 @@
 		<div class="columns">
 			<div class="column">
 				<label>Phone Number</label>
-				<p class="contact-info"><a href="tel:+15732302241">{{ hugo.Data.company.phone }}</a></p>
+				<p class="contact-info"><a href="tel:{{ hugo.Data.company.phone_e164 }}">{{ hugo.Data.company.phone }}</a></p>
 
 				<label>Email Address</label>
 				<p class="contact-info"><a href="mailto:{{ hugo.Data.company.contact_email_address }}">{{ hugo.Data.company.contact_email_address }}</a></p>
 
 				<label>Service Area</label>
-				<p class="contact-info">{{ hugo.Data.company.service_area }}</p>
+				<p class="contact-info">Based in {{ hugo.Data.company.base.town }}, {{ hugo.Data.company.base.region_name }}. We serve {{ partialCached "area-text.html" "areas" }}.</p>
 			</div>
 
 			<div class="column">
@@ -31,11 +31,12 @@
 					<label for="project_type">Project Type</label>
 					<select id="project_type" name="project_type" required>
 						<option value="">Select a service</option>
-						<option>Roofing</option>
-						<option>Window Cleaning</option>
-						<option>Gutters</option>
-						<option>Leaf Removal</option>
-						<option>Christmas Lighting</option>
+						<option>Flat or metal roofing</option>
+						<option>Window cleaning</option>
+						<option>Christmas lights</option>
+						<option>Gutter cleaning</option>
+						<option>Leaf cleanup</option>
+						<option>Yearly service package</option>
 						<option>Other exterior project</option>
 					</select>
 

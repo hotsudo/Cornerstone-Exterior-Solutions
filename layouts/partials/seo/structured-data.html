@@ -1,0 +1,74 @@
+{{/* Schema.org data (JSON-LD) that tells search engines and AI assistants who the business is, where it works,
+     what it offers and how to reach it. Built from data/company.yml and the home page's front matter. */}}
+{{ $c := hugo.Data.company }}
+{{ $home := site.Home }}
+{{ $base := site.Home.Permalink }}
+{{ $businessID := printf "%s#business" $base }}
+{{ $websiteID := printf "%s#website" $base }}
+{{ $pageID := printf "%s#webpage" .Permalink }}
+{{ $phone := printf "+1-%s" $c.phone }}
+
+{{ $areas := slice }}
+{{ range $c.areas }}
+	{{ $areas = $areas | append (dict "@type" "City" "name" (printf "%s, %s" . $c.base.region) "containedInPlace" (dict "@type" "State" "name" $c.base.region_name)) }}
+{{ end }}
+
+{{ $offers := slice }}
+{{ $topics := slice }}
+{{ range $home.Params.services }}
+	{{ $service := dict "@type" "Service" "name" .title "serviceType" .title "description" (partial "plain.html" .text) "url" (printf "%s#%s" $base .id) "provider" (dict "@id" $businessID) }}
+	{{ $offers = $offers | append (dict "@type" "Offer" "itemOffered" $service) }}
+	{{ if ne .id "other-projects" }}{{ $topics = $topics | append .title }}{{ end }}
+{{ end }}
+
+{{ $images := slice ("images/share.png" | absURL) }}
+{{ range partialCached "work-images.html" . "work" }}{{ $images = $images | append .large }}{{ end }}
+
+{{ $business := dict
+	"@type" (slice "HomeAndConstructionBusiness" "RoofingContractor")
+	"@id" $businessID
+	"name" $c.title
+	"legalName" $c.legal_name
+	"url" $base
+	"description" $c.description
+	"logo" (dict "@type" "ImageObject" "url" ("images/favicon.png" | absURL) "width" 512 "height" 512)
+	"image" $images
+	"telephone" $phone
+	"email" $c.contact_email_address
+	"address" (dict "@type" "PostalAddress" "addressLocality" $c.base.town "addressRegion" $c.base.region "postalCode" $c.base.postal_code "addressCountry" $c.base.country)
+	"areaServed" $areas
+	"knowsAbout" $topics
+	"contactPoint" (dict "@type" "ContactPoint" "contactType" "customer service" "telephone" $phone "email" $c.contact_email_address "areaServed" "US-MO" "availableLanguage" "English")
+	"hasOfferCatalog" (dict "@type" "OfferCatalog" "name" "Exterior services" "itemListElement" $offers)
+}}
+{{ with $c.social_links }}
+	{{ $links := slice }}{{ range . }}{{ $links = $links | append .link }}{{ end }}
+	{{ $business = merge $business (dict "sameAs" $links) }}
+{{ end }}
+
+{{ $website := dict "@type" "WebSite" "@id" $websiteID "url" $base "name" $c.title "alternateName" $c.legal_name "publisher" (dict "@id" $businessID) "inLanguage" "en-US" }}
+
+{{ $pageType := "WebPage" }}
+{{ if eq .Type "about" }}{{ $pageType = "AboutPage" }}{{ else if eq .Type "contact" }}{{ $pageType = "ContactPage" }}{{ end }}
+{{ $name := .Params.seo_title | default .Title }}
+{{ $page := dict "@type" $pageType "@id" $pageID "url" .Permalink "name" $name "description" (.Description | default site.Params.description) "isPartOf" (dict "@id" $websiteID) "about" (dict "@id" $businessID) "inLanguage" "en-US" }}
+{{ if not .IsHome }}
+	{{ $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" "Home" "item" $base) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}
+	{{ $page = merge $page (dict "breadcrumb" (dict "@type" "BreadcrumbList" "itemListElement" $crumbs)) }}
+{{ end }}
+
+{{ $graph := slice $business $website $page }}
+
+{{ if .IsHome }}
+	{{ with .Params.faqs }}
+		{{ $questions := slice }}
+		{{ range . }}
+			{{ $questions = $questions | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" (partial "plain.html" (partial "faq-answer.html" .a)))) }}
+		{{ end }}
+		{{ $graph = $graph | append (dict "@type" "FAQPage" "@id" (printf "%s#faq" $base) "url" (printf "%s#faq" $base) "isPartOf" (dict "@id" $websiteID) "mainEntity" $questions) }}
+	{{ end }}
+{{ end }}
+
+{{ if not (or .Params.noindex (eq .Kind "404")) }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>
+{{ end }}

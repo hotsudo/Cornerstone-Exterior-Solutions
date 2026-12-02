@@ -1,0 +1,2 @@
+{{/* Markdown to one line of plain text, for search-engine data and /llms.txt. */}}
+{{ return (. | markdownify | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) }}

@@ -1,0 +1,33 @@
+{{- $c := hugo.Data.company -}}
+{{- $base := site.Home.Permalink -}}
+# {{ $c.title }}
+
+> {{ $c.legal_name }} is an exterior services company based in {{ $c.base.town }}, {{ $c.base.region_name }}. It inspects, maintains, cleans and repairs flat and metal roofs (no shingle roofs), cleans windows, installs Christmas lights, cleans gutters and leaves, and offers yearly service packages for homes and businesses in Mid-Missouri. Estimates are free.
+
+## Contact
+
+- Phone: {{ $c.phone }}
+- Email: {{ $c.contact_email_address }}
+- Request a free estimate: {{ "contact/" | absURL }}
+- Based in: {{ $c.base.town }}, {{ $c.base.region_name }} {{ $c.base.postal_code }}
+- Service area: {{ delimit $c.areas ", " ", and " }}, Missouri. {{ $c.roofing_limit }}
+
+## Services
+{{ range site.Home.Params.services }}
+- [{{ .title }}]({{ $base }}#{{ .id }}): {{ partial "plain.html" .text }}
+{{- end }}
+
+## Frequently asked questions
+{{ range site.Home.Params.faqs }}
+### {{ .q }}
+
+{{ partial "plain.html" (partial "faq-answer.html" .a) }}
+{{ end }}
+## Pages
+
+- [Home]({{ $base }}): {{ site.Home.Description }}
+{{- range site.RegularPages }}
+	{{- if not (or .Params.noindex .Sitemap.Disable) }}
+- [{{ .Title }}]({{ .Permalink }}): {{ .Description }}
+	{{- end }}
+{{- end }}

@@ -1,0 +1,24 @@
+{{/* The header slideshow photos as small WebP copies for each screen width.
+     Returns a list of {src, srcset, width, height}. Called with partialCached, so each photo is processed once. */}}
+{{ $out := slice }}
+{{ range site.Params.headerImages }}
+	{{ with resources.Get . }}
+		{{ $img := . }}
+		{{ $set := slice }}
+		{{ $src := "" }}
+		{{ $w := 0 }}
+		{{ $h := 0 }}
+		{{ range slice 640 960 1280 1920 }}
+			{{ if le . $img.Width }}
+				{{ $r := $img.Resize (printf "%dx webp q55" .) }}
+				{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}
+				{{ if eq . 960 }}{{ $src = $r.RelPermalink }}{{ end }}
+				{{ $w = $r.Width }}{{ $h = $r.Height }}
+			{{ end }}
+		{{ end }}
+		{{ $out = $out | append (dict "src" $src "srcset" (delimit $set ", ") "width" $w "height" $h) }}
+	{{ else }}
+		{{ errorf "Header image %q is not in assets/" . }}
+	{{ end }}
+{{ end }}
+{{ return $out }}

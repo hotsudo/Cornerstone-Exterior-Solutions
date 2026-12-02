@@ -1,0 +1,5 @@
+{{/* "Jefferson City, Holts Summit, ..., and Springfield": every service town except the home base. */}}
+{{ $c := hugo.Data.company }}
+{{ $others := slice }}
+{{ range $c.areas }}{{ if ne . $c.base.town }}{{ $others = $others | append . }}{{ end }}{{ end }}
+{{ return delimit $others ", " ", and " }}

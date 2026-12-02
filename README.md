@@ -18,9 +18,21 @@ The contact page uses Netlify Forms with a honeypot field. After the first deplo
 
 ## Site content
 
-- Company contact information is stored in `data/company.yml`.
-- Main page content is stored in `content/`.
-- Existing images are stored in `static/` and the root site icon remains in place.
+- **Business facts** (name, phone, email, home base, service towns, roofing distance) are in `data/company.yml`. The footer, the contact page, the search-engine data and `/llms.txt` all read them from there, so they always agree. Keep the towns and services in step with the Cornerstone app's business settings.
+- **Home page sections** (services, photos, service area, questions, estimate panel) are the front matter of `content/_index.md`. Each service's `id` is its link, for example `/#roofing`.
+- **Other pages** are in `content/`. Front matter `seo_title` sets the browser and search-result title (the site name is added after it), `description` sets the search-result summary, `heading` gives a fuller page heading than the menu title, and `noindex: true` keeps a page out of search results.
+- **Photos** are in `assets/images/work/`, named for what they show. Hugo makes WebP copies in several sizes when it builds; the gallery's `alt` text should describe the photo for people who cannot see it. The header slideshow uses `headerImages` in `config.toml`.
+- **Fonts** (Quattrocento and Vollkorn) are served from `static/fonts/` under the SIL Open Font License.
+
+## Search engines and AI assistants
+
+Every page gets a title, description, canonical link and link-preview tags (`layouts/partials/seo/head.html`), and Schema.org data describing the business, its services, towns and questions (`layouts/partials/seo/structured-data.html`). Hugo also writes:
+
+- `/sitemap.xml`, with the home page's photos (`layouts/sitemap.xml`);
+- `/robots.txt`, which allows search engines and AI crawlers and names the sitemap (`layouts/robots.txt`);
+- `/llms.txt`, a plain-text summary for AI assistants (`layouts/index.llms.txt`).
+
+The file named like `static/8f5a43281f2695d1c0d365cf30d3f2d5.txt` is the site's IndexNow key. It lets the site tell Bing and other IndexNow search engines about changed pages right away (POST the page addresses to `https://api.indexnow.org/indexnow` with that key).
 
 ## Online agreements
 

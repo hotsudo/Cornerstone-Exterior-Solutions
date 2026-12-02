@@ -1,0 +1,2 @@
+{{ $c := hugo.Data.company }}
+<p>We’re based in {{ $c.base.town }}, {{ $c.base.region_name }}, and serve {{ partialCached "area-text.html" "areas" }}. {{ $c.roofing_limit }}</p>

@@ -1,0 +1,2 @@
+{{/* One FAQ answer as Markdown, with [[areas]] replaced by the town list. */}}
+{{ return replace . "[[areas]]" (partialCached "area-text.html" "areas") }}

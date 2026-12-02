@@ -1,5 +1,6 @@
-{{ if .Params.title }}
+{{/* The page's one <h1>. Front matter "heading" can give a fuller heading than the menu title. */}}
+{{ with .Params.heading | default .Params.title }}
 	<div class="page-header">
-		<h2>{{ .Params.title }}</h2>
+		<h1>{{ . }}</h1>
 	</div>
 {{ end }}

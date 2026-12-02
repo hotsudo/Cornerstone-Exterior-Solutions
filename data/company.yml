@@ -1,6 +1,32 @@
+# The business facts every page uses: footer, contact page, search-engine data (JSON-LD) and /llms.txt.
+# They match the Cornerstone app's business settings. Change them here and every page follows.
 title: Cornerstone Exterior Solutions
-description: Quality exterior improvements, clear communication, and dependable service for Mid-Missouri businessowners and homeowners.
+legal_name: Cornerstone Exterior Solutions LLC
+description: Flat and metal roofing, window cleaning, Christmas lights, gutter cleaning and yearly service packages for business owners and homeowners in Mid-Missouri.
 contact_email_address: caleb@cornerstonecrewmo.com
 phone: 573-230-2241
-service_area: Mid-Missouri and beyond
+phone_e164: "+15732302241"
+base:
+  town: Linn
+  region: MO
+  region_name: Missouri
+  postal_code: "65051"
+  country: US
+# Towns named on the site, home base first. Keep this list in step with the app's service areas.
+areas:
+  - Linn
+  - Jefferson City
+  - Holts Summit
+  - Fulton
+  - Taos
+  - Eldon
+  - Belle
+  - Columbia
+  - Boonville
+  - Rolla
+  - Warsaw
+  - St. Louis
+  - Springfield
+service_area: Mid-Missouri, from our base in Linn
+roofing_limit: Roofing work stays within about a two-hour drive of Linn.
 social_links: []

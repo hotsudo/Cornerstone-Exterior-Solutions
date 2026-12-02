@@ -1,3 +1,4 @@
+{{ $c := hugo.Data.company }}
 <footer>
 	<div class="container">
 		<p class="editor-link"><a href="cloudcannon:collections/data/company.yml" class="btn"><strong>&#9998;</strong> Update Company Details</a></p>
@@ -10,18 +11,29 @@
 					</li>
 					{{ range .Site.Menus.footer }}
 						<li>
-							<a href="{{ .URL }}" title="{{ .Name }} page">{{ .Name }}</a>
+							<a href="{{ .URL }}">{{ .Name }}</a>
 						</li>
 					{{ end }}
 				</ul>
 			{{ end }}
 
-			{{ with hugo.Data.company.social_links }}
+			{{ with site.Home.Params.services }}
+				<ul class="footer-links">
+					<li>
+						<h2>Services</h2>
+					</li>
+					{{ range . }}
+						<li><a href="/#{{ .id }}">{{ .title }}</a></li>
+					{{ end }}
+				</ul>
+			{{ end }}
+
+			{{ with $c.social_links }}
 			<ul class="footer-links">
 				<li>
 					<h2>Social</h2>
 				</li>
-				{{ range hugo.Data.company.social_links }}
+				{{ range . }}
 					<li>
 						<a target="_blank" rel="noopener" href="{{ .link }}" class="{{ .name | urlize }}-icon">
 							{{ partial "social-icon.html" . }}
@@ -34,19 +46,20 @@
 
 			<ul class="footer-links">
 				<li class="footer-brand">
-					<img src="/images/logo-mark.png" alt="" width="48" height="48">
-					<h2>{{ hugo.Data.company.title }}</h2>
+					<img src="/images/logo-mark.png" alt="" width="48" height="48" loading="lazy">
+					<h2>{{ $c.title }}</h2>
 				</li>
-				<li>{{ hugo.Data.company.description }}</li>
-				<li><a href="tel:+15732302241">{{ hugo.Data.company.phone }}</a></li>
-				<li><a href="mailto:{{ hugo.Data.company.contact_email_address }}">{{ hugo.Data.company.contact_email_address }}</a></li>
+				<li>{{ $c.description }}</li>
+				<li>Based in {{ $c.base.town }}, {{ $c.base.region_name }}</li>
+				<li><a href="tel:{{ $c.phone_e164 }}">{{ $c.phone }}</a></li>
+				<li><a href="mailto:{{ $c.contact_email_address }}">{{ $c.contact_email_address }}</a></li>
 			</ul>
 		</div>
 	</div>
 
 	<div class="legal-line">
 		<p class="container">
-			&copy; {{ now.Format "2006" }} {{ hugo.Data.company.title }} &bull;
+			&copy; {{ now.Format "2006" }} {{ $c.legal_name }} &bull;
 			<a href="/terms/">Terms</a>
 		</p>
 	</div>

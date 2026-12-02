@@ -1,27 +1,68 @@
 {{ define "main" }}
-  <div class="home-intro">{{ .Content }}</div>
+	{{ $c := hugo.Data.company }}
+	<div class="home-intro">{{ .Content }}</div>
 
-  {{ with .Params.services }}
-    <div class="home-services" id="services">
-      <h2>{{ $.Params.services_heading | default "Services" }}</h2>
-      {{ with $.Params.services_intro }}<p class="services-intro">{{ . | markdownify }}</p>{{ end }}
+	{{ with .Params.services }}
+		<section class="home-services" id="services" aria-labelledby="services-heading">
+			<h2 id="services-heading">{{ $.Params.services_heading | default "Services" }}</h2>
+			{{ with $.Params.services_intro }}<p class="services-intro">{{ . | markdownify }}</p>{{ end }}
 
-      <ul class="service-list">
-        {{ range . }}
-          <li class="service-card">
-            <h3>{{ .title }}</h3>
-            {{ .text | markdownify }}
-          </li>
-        {{ end }}
-      </ul>
-    </div>
-  {{ end }}
+			<ul class="service-list">
+				{{ range . }}
+					<li class="service-card" id="{{ .id }}">
+						<h3>{{ .title }}</h3>
+						{{ .text | markdownify }}
+					</li>
+				{{ end }}
+			</ul>
+		</section>
+	{{ end }}
 
-  {{ with .Params.estimate_heading }}
-    <div class="estimate-panel">
-      <h2>{{ . }}</h2>
-      <p>{{ $.Params.estimate_text | markdownify }}</p>
-      <p><a class="btn" href="/contact/">Request a free estimate</a></p>
-    </div>
-  {{ end }}
+	{{ with partialCached "work-images.html" . "work" }}
+		<section class="home-work" id="our-work" aria-labelledby="work-heading">
+			<h2 id="work-heading">{{ $.Params.work_heading | default "Our work" }}</h2>
+			{{ with $.Params.work_intro }}<p>{{ . }}</p>{{ end }}
+			<ul class="work-grid">
+				{{ range . }}
+					<li>
+						<figure>
+							<img src="{{ .src }}" srcset="{{ .srcset }}" sizes="(min-width: 1000px) 307px, (min-width: 700px) 30vw, (min-width: 520px) 46vw, 100vw" width="{{ .width }}" height="{{ .height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+							<figcaption>{{ .caption }}</figcaption>
+						</figure>
+					</li>
+				{{ end }}
+			</ul>
+		</section>
+	{{ end }}
+
+	<section class="home-area" id="service-area" aria-labelledby="area-heading">
+		<h2 id="area-heading">{{ .Params.area_heading | default "Service area" }}</h2>
+		<p>{{ .Params.area_intro | default (printf "We’re based in %s, %s, and serve" $c.base.town $c.base.region_name) }}:</p>
+		<ul class="area-list">
+			{{ range $c.areas }}<li>{{ . }}{{ if eq . $c.base.town }} <span>(home base)</span>{{ end }}</li>{{ end }}
+		</ul>
+		<p>{{ $c.roofing_limit }}</p>
+	</section>
+
+	{{ with .Params.faqs }}
+		<section class="home-faq" id="faq" aria-labelledby="faq-heading">
+			<h2 id="faq-heading">{{ $.Params.faq_heading | default "Frequently asked questions" }}</h2>
+			<div class="faq-list">
+				{{ range . }}
+					<div class="faq-item">
+						<h3>{{ .q }}</h3>
+						<p>{{ partial "faq-answer.html" .a | markdownify }}</p>
+					</div>
+				{{ end }}
+			</div>
+		</section>
+	{{ end }}
+
+	{{ with .Params.estimate_heading }}
+		<section class="estimate-panel" aria-labelledby="estimate-heading">
+			<h2 id="estimate-heading">{{ . }}</h2>
+			<p>{{ $.Params.estimate_text | markdownify }}</p>
+			<p><a class="btn" href="/contact/">Request a free estimate</a></p>
+		</section>
+	{{ end }}
 {{ end }}

@@ -1,0 +1,6 @@
+{{/* The home page's services as a linked list (used on the About page). */}}
+<ul class="service-links">
+	{{ range site.Home.Params.services }}
+		<li><a href="/#{{ .id }}">{{ .title }}</a></li>
+	{{ end }}
+</ul>
