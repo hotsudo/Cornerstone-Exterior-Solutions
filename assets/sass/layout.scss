@@ -237,6 +237,13 @@ section {
 	}
 }
 
+// With an odd number of services, the last card spans the row instead of sitting alone.
+.service-card:last-child:nth-child(odd) {
+	@media (min-width: $mobile-break) {
+		grid-column: 1 / -1;
+	}
+}
+
 .service-card {
 	@extend .box;
 	padding: 26px 28px;

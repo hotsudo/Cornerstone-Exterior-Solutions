@@ -10,6 +10,8 @@ services_intro: Your home or business’s exterior works as a system. We help id
 services:
   - title: Roofing
     text: We provide roof inspections, repairs, and replacement solutions for aging materials, storm damage, leaks, and other common roofing concerns. (Roof evaluations are free and have no obligation attached.)
+  - title: Window Cleaning
+    text: Clean windows make a strong first impression. We clean windows for businesses and homes, from storefront glass to the windows around your house. Tell us about your property and we’ll put together a free estimate.
   - title: Gutters and Leaf Removal
     text: |-
       Properly functioning gutters help prevent water damage. We install and replace gutter systems that direct water safely away from your home.
