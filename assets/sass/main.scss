@@ -1,5 +1,20 @@
 $mobile-break: 700px;
 
+// The Cornerstone app's colors (cornerstone/static/styles.css in the app).
+$forest: #173e32;
+$forest-dark: #0e2b22;
+$forest-light: #e7eee8;
+$sage: #90a88f;
+$cream: #f6f5ef;
+$paper: #fffefa;
+$ink: #24362e;
+$muted: #56665c;
+$line: #e2e5dc;
+$gold: #b58b44;
+$gold-light: #e8d6ae;
+$gold-dark: #8a6524;
+$focus: #bd994c;
+
 @import "typography";
 @import "layout";
 @import "forms";

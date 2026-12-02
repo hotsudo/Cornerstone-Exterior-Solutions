@@ -8,14 +8,22 @@ pagination.pagerSize = 10
 pagination.path = "page"
 enableRobotsTXT = true
 
-[taxonomies]
-  category = "categories"
+# The site has no blog, so it has no category pages either.
+disableKinds = ["taxonomy", "term"]
 
 [markup.goldmark.renderer]
   unsafe = true # Allows HTML <img> tags inside Markdown content
 
-[permalinks]
-  posts = ":section/:year/:month/:day/:title/"
+# "Services" is a section of the home page.
+[[menus.main]]
+  name = "Services"
+  url = "/#services"
+  weight = 2
+
+[[menus.footer]]
+  name = "Services"
+  url = "/#services"
+  weight = 3
 
 [params]
   backgroundImagePath = "/uploads/building.jpg"
@@ -25,11 +33,11 @@ enableRobotsTXT = true
     "/images/Yutzy_plaza1.jpg"
   ]
   description = "Exterior remodeling and repair services for homeowners in the Kansas City area."
-  images = ["siteicon.png"]
+  images = ["images/share.png"]
   title = "Cornerstone Exterior Solutions"
 
 [params._selectData]
-  call_to_actions = ["Contact", "Blog", "Map"]
+  call_to_actions = ["Contact", "Map"]
   social_icons = ["Facebook", "Instagram", "LinkedIn", "Pinterest", "Tumblr", "Twitter", "YouTube", "RSS"]
 
 [params._options.type]

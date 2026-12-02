@@ -1,13 +1,27 @@
 {{ define "main" }}
-  <div>{{ .Content }}</div>
+  <div class="home-intro">{{ .Content }}</div>
 
-  <div class="testimonials">
-    {{ range .Params.testimonials }}
-      <blockquote class="testimonial">
-        <p class="testimonial-message">{{ .message }}</p>
-        <p class="testimonial-author"><img src="{{ .image }}" alt="Photo of {{ .name }}"> {{ .name }}</p>
-      </blockquote>
-    {{ end }}
-  </div>
+  {{ with .Params.services }}
+    <div class="home-services" id="services">
+      <h2>{{ $.Params.services_heading | default "Services" }}</h2>
+      {{ with $.Params.services_intro }}<p class="services-intro">{{ . | markdownify }}</p>{{ end }}
 
+      <ul class="service-list">
+        {{ range . }}
+          <li class="service-card">
+            <h3>{{ .title }}</h3>
+            {{ .text | markdownify }}
+          </li>
+        {{ end }}
+      </ul>
+    </div>
+  {{ end }}
+
+  {{ with .Params.estimate_heading }}
+    <div class="estimate-panel">
+      <h2>{{ . }}</h2>
+      <p>{{ $.Params.estimate_text | markdownify }}</p>
+      <p><a class="btn" href="/contact/">Request a free estimate</a></p>
+    </div>
+  {{ end }}
 {{ end }}

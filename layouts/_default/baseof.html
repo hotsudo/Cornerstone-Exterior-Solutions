@@ -10,7 +10,9 @@
 		{{ hugo.Generator }}
 
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Quattrocento|Vollkorn:400,400i,700,700i">
-		<link rel="icon" type="image/png" href="/images/favicon.png?v=2">
+		<meta name="theme-color" content="#173e32">
+		<link rel="icon" type="image/png" href="/images/favicon.png?v=3">
+		<link rel="apple-touch-icon" href="/images/favicon.png?v=3">
 
 		{{ $sass := resources.Get "sass/main.scss" }}
 		{{ $style := $sass | css.Sass (dict "targetPath" "css/main.css") | minify | fingerprint }}

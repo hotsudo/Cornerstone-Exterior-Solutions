@@ -1,13 +1,13 @@
-/* The customer's agreement page. Colors and type follow the rest of the site. */
+/* The customer's agreement page. Colors and type follow the rest of the site (the Cornerstone app's forest green and gold). */
 :root {
-	--ink: #2f373c;
-	--soft: #5d6a72;
-	--line: #dfe3e8;
-	--paper: #ffffff;
-	--page: #f5f5f7;
-	--blue: #1f5ea8;
-	--blue-dark: #174a86;
-	--link: #2f6f9c;
+	--ink: #24362e;
+	--soft: #56665c;
+	--line: #e2e5dc;
+	--paper: #fffefa;
+	--page: #f6f5ef;
+	--brand: #173e32;
+	--brand-dark: #0e2b22;
+	--link: #173e32;
 	--good: #1d7a4c;
 	--good-soft: #eaf6ef;
 	--bad: #a3271f;
@@ -260,7 +260,7 @@ dd {
 	padding: 15px 20px;
 	border: 0;
 	border-radius: 6px;
-	background: var(--blue);
+	background: var(--brand);
 	color: #fff;
 	font-family: 'Quattrocento', Georgia, serif;
 	font-size: 18px;
@@ -274,13 +274,13 @@ dd {
 }
 
 .button:hover {
-	background: var(--blue-dark);
+	background: var(--brand-dark);
 }
 
 .button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-	outline: 3px solid #f0b429;
+	outline: 3px solid #bd994c;
 	outline-offset: 2px;
 }
 
@@ -303,7 +303,7 @@ a:focus-visible {
 }
 
 .accept {
-	border-top: 4px solid var(--blue);
+	border-top: 4px solid var(--brand);
 }
 
 .accept h2,
@@ -328,7 +328,7 @@ a:focus-visible {
 .accept-form input[type='text'] {
 	width: 100%;
 	padding: 13px 14px;
-	border: 1px solid #b9c1c9;
+	border: 1px solid #cdd5c8;
 	border-radius: 6px;
 	background: var(--paper);
 	color: var(--ink);
@@ -354,7 +354,7 @@ a:focus-visible {
 	width: 24px;
 	height: 24px;
 	margin: 3px 0 0;
-	accent-color: var(--blue);
+	accent-color: var(--brand);
 }
 
 .error {
@@ -429,7 +429,7 @@ a:focus-visible {
 	height: 34px;
 	margin: 0 auto 14px;
 	border: 3px solid var(--line);
-	border-top-color: var(--blue);
+	border-top-color: var(--brand);
 	border-radius: 50%;
 	animation: spin 0.9s linear infinite;
 }

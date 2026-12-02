@@ -60,3 +60,34 @@
   from = "/contact-success"
   to = "/contact-success/"
   status = 301
+
+# The Services page became a section of the home page, and the blog was removed (December 2026).
+[[redirects]]
+  from = "/services/*"
+  to = "/#services"
+  status = 301
+
+[[redirects]]
+  from = "/services"
+  to = "/#services"
+  status = 301
+
+[[redirects]]
+  from = "/posts/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/posts"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/categories/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/categories"
+  to = "/"
+  status = 301

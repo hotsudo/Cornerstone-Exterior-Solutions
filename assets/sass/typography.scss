@@ -1,9 +1,14 @@
 html {
 	font-size: 9px;
 	-webkit-tap-highlight-color: transparent;
+	scroll-behavior: smooth;
 
 	@media (min-width: $mobile-break) {
 		font-size: 10px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		scroll-behavior: auto;
 	}
 }
 
@@ -14,9 +19,10 @@ body {
 
 body,
 input,
-textarea {
+textarea,
+select {
 	font-family: 'Vollkorn', Georgia, serif;
-	color: #3A4145;
+	color: $ink;
 	text-rendering: geometricPrecision;
 }
 
@@ -41,6 +47,7 @@ h6 {
 	margin: 0;
 	letter-spacing: 0.18em;
 	line-height: 1.5;
+	color: $forest;
 
 	&:not(:first-child) {
 		margin-top: 2.2em;
@@ -70,20 +77,30 @@ h4 {
 	font-size: 2.3rem;
 }
 
-h5 {
-	font-size: 2rem;
-}
-
+h5,
 h6 {
 	font-size: 2rem;
 }
 
 a {
-	color: #4489b1;
-	transition: color 0.2s ease;
-	text-decoration: none;
+	color: $forest;
+	text-decoration: underline;
+	text-decoration-color: rgba($gold, 0.7);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+	transition: color 0.2s ease, text-decoration-color 0.2s ease;
 
 	&:hover {
-		color: #73a9c9;
+		color: $gold-dark;
+		text-decoration-color: $gold-dark;
 	}
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	outline: 3px solid $focus;
+	outline-offset: 3px;
 }
