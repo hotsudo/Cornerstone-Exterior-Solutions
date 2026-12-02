@@ -21,7 +21,7 @@ header {
 	overflow: hidden;
 	height: 420px;
 	box-sizing: border-box;
-	background: $forest;
+	background: #242a2e;
 
 	.container {
 		position: relative;
@@ -113,13 +113,13 @@ header {
 	inset: 0;
 }
 
-// A green wash over the photos, in the app's forest tone.
+// A neutral (untinted) shade over the photos, only so the white title stays readable.
 .header-slideshow::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: 1;
-	background: linear-gradient(180deg, rgba(14, 43, 34, 0.72) 0%, rgba(14, 43, 34, 0.32) 55%, rgba(14, 43, 34, 0.66) 100%);
+	background: linear-gradient(180deg, rgba(15, 20, 23, 0.62) 0%, rgba(15, 20, 23, 0.25) 55%, rgba(15, 20, 23, 0.58) 100%);
 }
 
 .header-slide {

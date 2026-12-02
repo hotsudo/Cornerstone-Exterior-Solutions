@@ -20,7 +20,7 @@ services:
   - title: Exterior Repairs and Improvements
     text: Have a project that does not fit neatly into one category? Tell us what you are seeing. We can discuss the issue, determine whether it falls within our services, and recommend the next step.
 estimate_heading: Start with a free estimate
-estimate_text: Call [573-230-2241](tel:+15732302241), email [info@cornerstoneexteriorsolutions.co](mailto:info@cornerstoneexteriorsolutions.co), or [send us a message](/contact/).
+estimate_text: Call [573-230-2241](tel:+15732302241), email [caleb@cornerstonecrewmo.com](mailto:caleb@cornerstonecrewmo.com), or [send us a message](/contact/).
 ---
 
 # Exterior solutions for your business and home
