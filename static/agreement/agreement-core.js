@@ -58,18 +58,34 @@ export async function seal(key, id, purpose, bytes) {
   return { iv: toBase64(iv), ct: toBase64(new Uint8Array(sealed)) };
 }
 
+/** A choice of options (kind "options"): two or more, each named, with its own lines and total. */
+function readableOptions(value) {
+  return Array.isArray(value.options) && value.options.length >= 2 && value.options.every((option) => option
+    && typeof option.label === 'string' && option.label && Array.isArray(option.lines) && Number.isFinite(option.total));
+}
+
 export async function openDocument(key, id, sealed) {
   const value = JSON.parse(decoder.decode(await unseal(key, id, 'doc', sealed)));
-  if (!value || value.v !== 1 || !['estimate', 'change_order'].includes(value.kind) || !Array.isArray(value.lines)) {
+  if (!value || value.v !== 1) throw new Error('unsupported');
+  if (value.kind === 'options') {
+    if (!readableOptions(value)) throw new Error('unsupported');
+    return value;
+  }
+  if (!['estimate', 'change_order'].includes(value.kind) || !Array.isArray(value.lines)) {
     throw new Error('unsupported');
   }
   return value;
 }
 
-export function acceptanceBytes(doc, signer, at = new Date()) {
-  return encoder.encode(JSON.stringify({
-    v: 1, signer, agreed: true, number: doc.number, sha256: doc.sha256, at: at.toISOString(),
-  }));
+/** What the customer agreed to, sealed for the business. With options it names the one they chose. */
+export function acceptanceBytes(doc, signer, at = new Date(), option = null) {
+  const accepted = { v: 1, signer, agreed: true, number: doc.number, sha256: doc.sha256, at: at.toISOString() };
+  if (doc.kind === 'options') {
+    if (!Number.isInteger(option) || !doc.options[option]) throw new Error('Choose one of the options.');
+    accepted.option = option;
+    accepted.label = doc.options[option].label;
+  }
+  return encoder.encode(JSON.stringify(accepted));
 }
 
 /** A name someone could sign with: trimmed, single spaced, 2 to 120 characters. */
@@ -97,6 +113,7 @@ export function prettyDay(value) {
 export const KIND = {
   estimate: { name: 'Estimate', lower: 'estimate' },
   change_order: { name: 'Change order', lower: 'change order' },
+  options: { name: 'Estimate', lower: 'estimate' },
 };
 
 /** Split the terms into numbered points ("1. Scope. …") so each one reads as its own line. */

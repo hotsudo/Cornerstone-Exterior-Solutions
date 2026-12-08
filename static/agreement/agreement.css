@@ -405,6 +405,72 @@ a:focus-visible {
 	margin-top: 8px;
 }
 
+/* A choice of options: one card each, the chosen one outlined (Cornerstone 1.36.0). */
+.options {
+	display: grid;
+	gap: 16px;
+	margin: 18px 0 8px;
+}
+
+.option {
+	padding: 14px 16px 6px;
+	border: 2px solid var(--line);
+	border-radius: 8px;
+	background: var(--paper);
+}
+
+.option.chosen {
+	border-color: var(--brand);
+	background: #f3f8f4;
+}
+
+.option-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 6px;
+	cursor: pointer;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.option-head input[type='radio'] {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	accent-color: var(--brand);
+}
+
+.option-name {
+	flex: 1;
+	font-family: 'Vollkorn', Georgia, serif;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--ink);
+}
+
+.option-name small {
+	display: block;
+	font-family: 'Quattrocento', Georgia, serif;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--soft);
+}
+
+.option-total {
+	font-size: 20px;
+	color: var(--brand);
+	white-space: nowrap;
+}
+
+.chosen-line {
+	margin: 0 0 14px;
+	font-size: 18px;
+}
+
 .notice {
 	margin-top: 24px;
 	padding: 36px 24px;

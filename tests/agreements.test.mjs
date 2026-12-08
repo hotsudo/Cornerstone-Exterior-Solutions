@@ -274,6 +274,56 @@ test('the page reads the link, names and amounts the way customers expect', () =
   assert.deepEqual(termPoints('Plain sentence.')[0], { number: '', title: '', text: 'Plain sentence.' });
 });
 
+// A choice of options (Cornerstone 1.36.0, online_agreements._payload for kind "options"): the customer picks one.
+const OPTIONS = {
+  ...DOC, kind: 'options', lines: [], total: 13600, pdf_name: 'Estimate E-0042 options.pdf',
+  options: [
+    { label: 'Outside only', lines: [{ description: 'Standard window', quantity: '12', unit: '$8.00', amount: 9600 }],
+      subtotal: 13600, tax_lines: [], total: 13600 },
+    { label: 'Inside and outside', lines: [{ description: 'Inside as well', quantity: '14', unit: '$3.00 each', amount: 4200 }],
+      subtotal: 17800, tax_lines: [], total: 17800 },
+  ],
+};
+
+test('a choice of options opens, and the acceptance names the option the customer chose', async () => {
+  const keys = await derive(SECRET);
+  const blob = await seal(keys.key, keys.id, 'doc', new TextEncoder().encode(JSON.stringify(OPTIONS)));
+  const doc = await openDocument(keys.key, keys.id, blob);
+  assert.deepEqual(doc.options.map((option) => [option.label, option.total]), [['Outside only', 13600], ['Inside and outside', 17800]]);
+  const accepted = JSON.parse(new TextDecoder().decode(acceptanceBytes(doc, 'Jordan Example', new Date('2026-12-08T18:00:00Z'), 1)));
+  assert.deepEqual(accepted, { v: 1, signer: 'Jordan Example', agreed: true, number: 'E-0042', sha256: DOC.sha256,
+    at: '2026-12-08T18:00:00.000Z', option: 1, label: 'Inside and outside' });
+  assert.throws(() => acceptanceBytes(doc, 'Jordan Example'), /Choose one of the options/);
+  assert.throws(() => acceptanceBytes(doc, 'Jordan Example', new Date(), 2), /Choose one of the options/);
+  // A single estimate's acceptance is unchanged.
+  assert.equal('option' in JSON.parse(new TextDecoder().decode(acceptanceBytes(DOC, 'Jordan Example'))), false);
+});
+
+test('options that cannot be shown properly are refused', async () => {
+  const keys = await derive(SECRET);
+  for (const broken of [{ ...OPTIONS, options: OPTIONS.options.slice(0, 1) }, { ...OPTIONS, options: undefined },
+    { ...OPTIONS, options: [OPTIONS.options[0], { ...OPTIONS.options[1], label: '' }] },
+    { ...OPTIONS, options: [OPTIONS.options[0], { ...OPTIONS.options[1], total: 'lots' }] }]) {
+    const blob = await seal(keys.key, keys.id, 'doc', new TextEncoder().encode(JSON.stringify(broken)));
+    await assert.rejects(openDocument(keys.key, keys.id, blob), /unsupported/);
+  }
+});
+
+test('the server keeps a chosen option sealed like any acceptance', async () => {
+  const state = world();
+  const keys = await derive(SECRET);
+  const blob = await seal(keys.key, keys.id, 'doc', new TextEncoder().encode(JSON.stringify(OPTIONS)));
+  assert.equal((await state.call('PUT', `/doc/${keys.id}`, { key: KEY, body: { blob, expires: '2027-01-01T06:00:00Z', proof: sha(keys.proof) } })).status, 200);
+  const sealed = await seal(keys.key, keys.id, 'acceptance', acceptanceBytes(OPTIONS, 'Jordan Example', new Date(), 0));
+  const accepted = await state.call('POST', `/doc/${keys.id}/accept`, { body: { proof: keys.proof, sealed } });
+  assert.equal(accepted.status, 200);
+  const status = await state.call('POST', '/status', { key: KEY, body: { ids: [keys.id] } });
+  const record = status.data.docs[keys.id];
+  assert.equal(record.status, 'accepted');
+  const clear = JSON.parse(new TextDecoder().decode(await unseal(keys.key, keys.id, 'acceptance', record.accepted.sealed)));
+  assert.deepEqual([clear.option, clear.label], [0, 'Outside only']);
+});
+
 test('the function states its address as plain text, which Netlify needs, and it matches the rules', async () => {
   const source = await readFile(new URL('../netlify/functions/agreements.mjs', import.meta.url), 'utf8');
   const match = /export const config = \{ path: '([^'`$]+)' \};/.exec(source);

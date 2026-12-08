@@ -9,6 +9,8 @@ const app = document.getElementById('app');
 const PHONE = '573-230-2241';
 let session = null; // { id, key, proof, doc }
 let downloads = [];
+let choice = null; // the option the customer picked, when the agreement offers a choice of options
+const choiceListeners = [];
 
 function el(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -91,7 +93,51 @@ function termsBlock(doc) {
     el('ol', {}, points.map((point) => el('li', {}, point.title && el('strong', { text: `${point.title}. ` }), point.text))));
 }
 
-function sheet(doc, pdfBytes) {
+function choose(index) {
+  choice = index;
+  for (const listener of choiceListeners) listener();
+}
+
+function optionCard(doc, option, index, locked) {
+  const id = `option-${index}`;
+  const radio = el('input', {
+    type: 'radio', name: 'option', id, value: String(index), checked: choice === index, disabled: locked,
+    'aria-label': `Option ${index + 1}: ${option.label}, ${money(option.total)}`, onchange: () => choose(index),
+  });
+  const card = el('section', { class: choice === index ? 'option chosen' : 'option', 'aria-labelledby': `${id}-name` },
+    el('label', { class: 'option-head', for: id }, radio,
+      el('span', { class: 'option-name', id: `${id}-name` }, el('small', { text: `Option ${index + 1}` }), option.label),
+      el('strong', { class: 'option-total', text: money(option.total) })),
+    lineTable({ ...option, display: doc.display }));
+  choiceListeners.push(() => {
+    card.classList.toggle('chosen', choice === index);
+    radio.checked = choice === index;
+  });
+  return card;
+}
+
+function optionsSheet(doc, pdfBytes, locked) {
+  const customer = doc.customer || {};
+  const who = customer.name || customer.organization || '';
+  const count = doc.options.length;
+  return el('article', { class: 'sheet' },
+    el('header', { class: 'sheet-head' },
+      el('p', { class: 'eyebrow', text: `Estimate ${doc.number}` }),
+      el('h1', { text: doc.service ? `Your ${doc.service.toLowerCase()} options` : 'Your options' }),
+      who && el('p', { class: 'for' }, 'Prepared for ', el('strong', { text: who }),
+        customer.name && customer.organization ? `, ${customer.organization}` : '')),
+    facts({ ...doc, kind: 'estimate' }),
+    doc.scope && el('p', { class: 'scope' }, el('strong', { text: 'Work: ' }), doc.scope),
+    !locked && el('p', { class: 'lead', text: `Here are your ${count} options. Each is priced on its own: choose the one you want, then accept it below.` }),
+    el('div', { class: 'options', role: 'radiogroup', 'aria-label': 'Your options' },
+      doc.options.map((option, index) => optionCard(doc, option, index, locked))),
+    doc.payment_terms && el('section', {}, el('h2', { text: 'Payment' }), el('p', { text: doc.payment_terms })),
+    termsBlock(doc),
+    pdfBytes && el('p', { class: 'copy' }, fileLink(pdfBytes, doc.pdf_name || `Estimate ${doc.number} options.pdf`, 'Download a PDF of your options', false)));
+}
+
+function sheet(doc, pdfBytes, locked = false) {
+  if (doc.kind === 'options') return optionsSheet(doc, pdfBytes, locked);
   const kind = KIND[doc.kind];
   const customer = doc.customer || {};
   const who = customer.name || customer.organization || '';
@@ -125,20 +171,39 @@ function contactLine(doc) {
     phoneLink(business.phone || PHONE), mail ? [' or email ', mail] : null, '.');
 }
 
+function acceptLabel(doc) {
+  if (doc.kind !== 'options') return `Accept ${KIND[doc.kind].lower} · ${money(doc.total)}`;
+  const option = doc.options[choice];
+  return option ? `Accept ${option.label} · ${money(option.total)}` : 'Accept the option you chose';
+}
+
 function acceptPanel(doc) {
   const kind = KIND[doc.kind].lower;
+  const options = doc.kind === 'options';
   const error = el('p', { class: 'error', role: 'alert', hidden: true });
   const name = el('input', {
     id: 'signer', name: 'signer', type: 'text', autocomplete: 'name', autocapitalize: 'words', maxlength: '120',
     required: true, placeholder: 'First and last name',
   });
   const agree = el('input', { id: 'agree', name: 'agree', type: 'checkbox', required: true });
-  const button = el('button', { type: 'submit', class: 'button', text: `Accept ${kind} · ${money(doc.total)}` });
+  const button = el('button', { type: 'submit', class: 'button', text: acceptLabel(doc) });
+  const chosen = options ? el('p', { class: 'chosen-line', 'aria-live': 'polite' }) : null;
+  const showChoice = () => {
+    button.textContent = acceptLabel(doc);
+    if (!chosen) return;
+    const option = doc.options[choice];
+    chosen.replaceChildren(option ? el('span', {}, 'You chose ', el('strong', { text: option.label }), ` · ${money(option.total)}`)
+      : el('span', { text: 'Choose one of the options above.' }));
+  };
+  if (options) {
+    showChoice();
+    choiceListeners.push(() => { error.hidden = true; showChoice(); });
+  }
   const fail = (message, focus) => {
     error.textContent = message;
     error.hidden = false;
     button.disabled = false;
-    button.textContent = `Accept ${kind} · ${money(doc.total)}`;
+    button.textContent = acceptLabel(doc);
     if (focus) focus.focus();
   };
   const form = el('form', {
@@ -146,19 +211,24 @@ function acceptPanel(doc) {
     onsubmit: async (event) => {
       event.preventDefault();
       error.hidden = true;
+      if (options && !doc.options[choice]) {
+        const first = document.getElementById('option-0');
+        return fail('Please choose one of the options above.', first);
+      }
       const signer = cleanName(name.value);
       if (!signer) return fail('Please type your first and last name.', name);
-      if (!agree.checked) return fail(`Please tick the box to agree to this ${kind}.`, agree);
+      if (!agree.checked) return fail(options ? 'Please tick the box to agree to the option you chose.' : `Please tick the box to agree to this ${kind}.`, agree);
+      const picked = options ? doc.options[choice].label : '';
       button.disabled = true;
       button.textContent = 'Saving your acceptance…';
       try {
-        const sealed = await seal(session.key, session.id, 'acceptance', acceptanceBytes(doc, signer));
+        const sealed = await seal(session.key, session.id, 'acceptance', acceptanceBytes(doc, signer, new Date(), options ? choice : null));
         const response = await fetch(`${API}/doc/${session.id}/accept`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
           body: JSON.stringify({ proof: session.proof, sealed }),
         });
         const data = await response.json().catch(() => ({}));
-        if (response.ok && data.status === 'accepted') return render(data, { justNow: signer });
+        if (response.ok && data.status === 'accepted') return render(data, { justNow: signer, chosen: picked });
         if (response.status === 409 && (data.status === 'expired' || data.status === 'withdrawn')) return render(data);
         return fail(`We couldn’t save that just now. Please try again, or call ${PHONE}.`);
       } catch {
@@ -166,19 +236,32 @@ function acceptPanel(doc) {
       }
     },
   },
+  chosen,
   el('label', { for: 'signer', text: 'Your full name' }), name,
   el('label', { class: 'check', for: 'agree' }, agree,
-    el('span', { text: `I have read this ${kind} and agree to the work, price and terms shown above.` })),
+    el('span', { text: options ? 'I have read the option I chose and agree to its work, price and terms shown above.'
+      : `I have read this ${kind} and agree to the work, price and terms shown above.` })),
   error, button,
   el('p', { class: 'fine', text: 'Typing your name and choosing Accept is your signature.' }));
-  return el('section', { class: 'accept', id: 'accept' }, el('h2', { text: `Accept this ${kind}` }), form, contactLine(doc));
+  return el('section', { class: 'accept', id: 'accept' }, el('h2', { text: options ? 'Accept your option' : `Accept this ${kind}` }), form, contactLine(doc));
 }
 
 function stickyBar(doc) {
+  const amount = el('strong', { text: money(doc.total) });
+  const caption = el('small', { text: 'Total' });
+  if (doc.kind === 'options') {
+    const update = () => {
+      const option = doc.options[choice];
+      caption.textContent = option ? option.label : `${doc.options.length} options`;
+      amount.textContent = option ? money(option.total) : `from ${money(Math.min(...doc.options.map((row) => row.total)))}`;
+    };
+    update();
+    choiceListeners.push(update);
+  }
   const bar = el('div', { class: 'sticky' },
-    el('span', {}, el('small', { text: 'Total' }), el('strong', { text: money(doc.total) })),
+    el('span', {}, caption, amount),
     // A button, not a "#accept" link: the address's "#…" holds the key and must stay as it is.
-    el('button', { class: 'button', type: 'button', text: 'Review and accept', onclick: () => {
+    el('button', { class: 'button', type: 'button', text: doc.kind === 'options' ? 'Choose and accept' : 'Review and accept', onclick: () => {
       const target = document.getElementById('accept');
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const field = document.getElementById('signer');
@@ -207,10 +290,13 @@ async function acceptedPanel(doc, data, options) {
     }
   }
   const name = firstName(signer || (doc.customer && doc.customer.name));
+  const lead = doc.kind !== 'options' ? `${kind.name} ${doc.number} was accepted on ${day}.`
+    : options.chosen ? `You chose ${options.chosen} from estimate ${doc.number} on ${day}.`
+      : `Your choice from estimate ${doc.number} was accepted on ${day}.`;
   const panel = el('section', { class: 'done', id: 'done', tabindex: '-1' },
     el('p', { class: 'tick', 'aria-hidden': 'true', text: '✓' }),
     el('h1', { text: name ? `Thank you, ${name}!` : 'Thank you!' }),
-    el('p', { class: 'lead', text: `${kind.name} ${doc.number} was accepted on ${day}.` }),
+    el('p', { class: 'lead', text: lead }),
     el('p', { text: `${owner} will contact you to schedule the work.` }),
     signedBytes
       ? el('p', {}, fileLink(signedBytes, `${kind.name} ${doc.number} signed.pdf`, 'Download your signed copy', true))
@@ -242,6 +328,7 @@ function waitForSignedCopy(doc, tries = 0) {
 async function render(data, options = {}) {
   for (const url of downloads) URL.revokeObjectURL(url);
   downloads = [];
+  choiceListeners.length = 0;
   if (data.status === 'expired') {
     return notice('This estimate has expired',
       el('p', { text: data.expires ? `It was valid until ${prettyDay(new Date(Date.parse(data.expires) - 1000).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }))}.` : 'Its valid-until date has passed.' }),
@@ -258,7 +345,7 @@ async function render(data, options = {}) {
   document.title = `${kind.name} ${doc.number} | ${(doc.business && doc.business.name) || 'Cornerstone Exterior Solutions'}`;
   const pdfBytes = doc.pdf ? fromBase64(doc.pdf) : null;
   if (data.status === 'accepted') {
-    show(await acceptedPanel(doc, data, options), sheet(doc, pdfBytes));
+    show(await acceptedPanel(doc, data, options), sheet(doc, pdfBytes, true));
     const done = document.getElementById('done');
     if (options.justNow && done) {
       done.focus({ preventScroll: true });
