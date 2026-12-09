@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-US">
+	<head>
+		<meta charset="utf-8">
+		<title>Payment received | Cornerstone Exterior Solutions</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex, nofollow">
+		<meta name="referrer" content="no-referrer">
+		<meta name="format-detection" content="telephone=no">
+		<link rel="icon" type="image/png" href="/images/favicon.png?v=3">
+		<!-- Stripe sends a customer here after they pay at the door (Cornerstone's Door Sales, December 9, 2026). The page
+		     is plain on purpose: no script, nothing about the payment, and the site's own colors and fonts. -->
+		<style>
+			@font-face {
+				font-family: 'Quattrocento';
+				font-style: normal;
+				font-weight: 400;
+				font-display: swap;
+				src: url('/fonts/quattrocento-400.woff2') format('woff2');
+			}
+
+			@font-face {
+				font-family: 'Vollkorn';
+				font-style: normal;
+				font-weight: 400 700;
+				font-display: swap;
+				src: url('/fonts/vollkorn-roman.woff2') format('woff2');
+			}
+
+			:root {
+				--ink: #24362e;
+				--soft: #56665c;
+				--line: #e2e5dc;
+				--paper: #fffefa;
+				--page: #f6f5ef;
+				--brand: #173e32;
+				--good: #1d7a4c;
+				--good-soft: #eaf6ef;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			html {
+				-webkit-text-size-adjust: 100%;
+			}
+
+			body {
+				margin: 0;
+				background: var(--page);
+				color: var(--ink);
+				font-family: 'Vollkorn', Georgia, 'Times New Roman', serif;
+				font-size: 18px;
+				line-height: 1.6;
+				text-rendering: optimizeLegibility;
+			}
+
+			a {
+				color: var(--brand);
+			}
+
+			h1,
+			.eyebrow {
+				font-family: 'Quattrocento', Georgia, serif;
+			}
+
+			.brand {
+				background: var(--paper);
+				border-bottom: 1px solid var(--line);
+				padding: 12px 20px;
+			}
+
+			.brand a {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				max-width: 760px;
+				margin: 0 auto;
+				color: var(--ink);
+				text-decoration: none;
+				font-family: 'Quattrocento', Georgia, serif;
+				font-size: 15px;
+				font-weight: 700;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				line-height: 1.3;
+			}
+
+			.brand img {
+				flex: none;
+			}
+
+			main {
+				max-width: 760px;
+				margin: 0 auto;
+				padding: 20px 16px;
+			}
+
+			.done {
+				background: var(--paper);
+				border: 1px solid var(--line);
+				border-top: 4px solid var(--good);
+				border-radius: 6px;
+				box-shadow: 0 1px 6px rgba(60, 70, 80, 0.07);
+				padding: 24px 20px;
+				margin: 0 0 20px;
+			}
+
+			.mark {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 48px;
+				height: 48px;
+				margin: 0 0 14px;
+				border-radius: 50%;
+				background: var(--good-soft);
+				color: var(--good);
+			}
+
+			.eyebrow {
+				margin: 0 0 4px;
+				color: var(--soft);
+				font-size: 14px;
+				font-weight: 700;
+				letter-spacing: 0.16em;
+				text-transform: uppercase;
+			}
+
+			h1 {
+				margin: 0 0 12px;
+				font-size: 30px;
+				font-weight: 700;
+				line-height: 1.2;
+			}
+
+			p {
+				margin: 0 0 12px;
+			}
+
+			.done p:last-child {
+				margin-bottom: 0;
+			}
+
+			footer {
+				max-width: 760px;
+				margin: 0 auto;
+				padding: 0 20px 32px;
+				color: var(--soft);
+				font-size: 15px;
+				text-align: center;
+			}
+
+			footer p {
+				margin: 0 0 6px;
+			}
+
+			@media (min-width: 700px) {
+				body {
+					font-size: 19px;
+				}
+
+				main {
+					padding-top: 36px;
+				}
+
+				.done {
+					padding: 32px 36px;
+				}
+
+				h1 {
+					font-size: 34px;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<header class="brand">
+			<a href="/" aria-label="Cornerstone Exterior Solutions home">
+				<img src="/images/favicon.png?v=3" alt="" width="44" height="44">
+				<span>Cornerstone Exterior Solutions</span>
+			</a>
+		</header>
+
+		<main>
+			<section class="done">
+				<p class="mark" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+				</p>
+				<p class="eyebrow">Payment received</p>
+				<h1>Thank you!</h1>
+				<p>Your card payment went through. We’ll email you a receipt from Cornerstone Exterior Solutions.</p>
+				<p>You can close this page now. If you have a question about your payment or your work, call or text <a href="tel:+15732302241">573-230-2241</a> or email <a href="mailto:caleb@cornerstonecrewmo.com">caleb@cornerstonecrewmo.com</a>.</p>
+			</section>
+		</main>
+
+		<footer>
+			<p>Cornerstone Exterior Solutions LLC · <a href="tel:+15732302241">573-230-2241</a> · <a href="/">cornerstonecrewmo.com</a></p>
+		</footer>
+	</body>
+</html>
